@@ -1,3 +1,4 @@
+
 #!/usr/bin/env python3
 
 # © 2026 norixa0, albertochamaquito8-create. All rights reserved.
@@ -131,6 +132,11 @@ class Board:
             print(self.__chef1.get_facing_tile(self))
             print(self.__chef2.get_facing_tile(self)) 
 
+        self.__frame_count += 1  
+        if self.__frame_count == 30: #this is the loop used for making the counter 
+            self.__timer = self.__timer + 1 #we add 1 second for every 30 iterations that the program has done 
+            self.__frame_count = 0 # Resets the frame counter to start counting the next second
+
     def draw(self):
         """Pyxel method that also gets executed in every iteration of
         the game (30fps). This is dedicated to draw everything needed on screen.
@@ -150,7 +156,16 @@ class Board:
                 y = row * self.tiles_size # Convert row to screen y-coordinate.
                 pyxel.blt(x, y, *self.scenery_images[pos], colkey=self.bg_color_sprites)  # Draw the matching tile.
 
+        pyxel.text(125,5, "Time: " + str(self.__timer), 9)
         # Drawing the chef. Parameters of pyxel.blt are (x, y, sprite_tuple)
+
+        pyxel.text(125,13,"Score: " + str(self.__score), 8)
+ 
+        pyxel.text(125,21,"Failures: " + str(self.__failures) , 3)
+
+        pyxel.text(13 , 13  ,"Orders: " + str(self.__orders), 10)
+        
+       # pyxel.text()
         # * used to unpack the sprite tuple
         pyxel.blt(self.__chef1.x, self.__chef1.y, *self.__chef1.image, colkey=self.bg_color_sprites)
 
