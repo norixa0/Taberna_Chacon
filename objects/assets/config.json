@@ -69,5 +69,6 @@
             }
         }
     },
+    "PROXIMITY_ACTION_DISTANCE": 4,
     "BG_COLOR_SPRITES": 11
 }

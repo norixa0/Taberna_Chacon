@@ -128,6 +128,8 @@ class Board:
             # btnp detects just one press. Action key is pressed, we will call the act method of the chef.
             if pyxel.btnp(self.__pyxel_keys[chef_controls["action"]]):
                 chef.act() # activate the action of the chef (change the acting attribute to True or False, depending on its previous state)
+            print(self.__chef1.get_facing_tile(self))
+            print(self.__chef2.get_facing_tile(self)) 
 
     def draw(self):
         """Pyxel method that also gets executed in every iteration of
@@ -136,7 +138,6 @@ class Board:
         # Erasing previous frame
         pyxel.cls(0)
 
-        # For knowing what are the coordinates of every element in the kitchen_map
         # Iterate through the 11 map rows.
         # row represents the vertical position in the map.
         for row in range(len(self.kitchen_map)):
