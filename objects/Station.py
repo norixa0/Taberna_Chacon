@@ -3,7 +3,7 @@ import pyxel
 
 
 class Station :
-    def __init__(self,col:int,row:int,kind:str,content:object):
+    def __init__(self,col:int,row:int,kind:str,content:None):
         self.col=col
         self.row=row
         self.kind=kind 

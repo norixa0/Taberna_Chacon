@@ -7,7 +7,7 @@ import json
 import pyxel
 from objects.Chef import Chef
 from objects.Ingredient import Ingredient
-from station import Station
+from objects.Station import Station
 
 class Board:
     def __init__(self):
@@ -39,7 +39,7 @@ class Board:
             for column in range(len(self.kitchen_map[row])):
                 pos = self.kitchen_map[row][column]
                 if pos in ("o", "b", "r", "t"):
-                    station = Station(column, row, pos)
+                    station = Station(column, row, pos, None)
                     self.stations.append(station)
 
 
