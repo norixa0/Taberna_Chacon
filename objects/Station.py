@@ -1,3 +1,7 @@
+import pyxel 
+
+
+
 class Station :
     def __init__(self,col:int,row:int,kind:str,content:object):
         self.col=col
@@ -43,8 +47,13 @@ class Station :
         if not isinstance(content,object):
             raise TypeError("Content must be an object")
         self.__content = content
-        
 
+
+
+     # ---- METHODS ----
+    def draw(self):
+        if self.content is not None:
+            pyxel.blt(self.col * 16,self.row * 16,*self.content.image ) # Multiply by 16 because row and column are tile positions, while pyxel.blt uses pixel coordinates
         
         
         

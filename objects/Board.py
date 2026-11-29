@@ -7,6 +7,7 @@ import json
 import pyxel
 from objects.Chef import Chef
 from objects.Ingredient import Ingredient
+from station import Station
 
 class Board:
     def __init__(self):
@@ -26,6 +27,22 @@ class Board:
         self.__tiles_size = self.__config_data["TILES_SIZE"] # Tile size in pixels (16x16 default)
         self.__bg_color_sprites = self.__config_data["BG_COLOR_SPRITES"] # Self explanatory
         self.__controls = self.__config_data["CHEF_DIRECTIONS"]["controls"] # Controls for each chef
+        self.__frame_count=0
+        self.__timer=0
+        self.__score=0
+        self.__failures=0
+        self.__orders=0
+       
+        self.stations = []
+
+        for row in range(len(self.kitchen_map)): 
+            for column in range(len(self.kitchen_map[row])):
+                pos = self.kitchen_map[row][column]
+                if pos in ("o", "b", "r", "t"):
+                    station = Station(column, row, pos)
+                    self.stations.append(station)
+
+
         # These cannot be in the json file, because json stores them as strings, and we need the pyxel.KEY_ constants.
         self.__pyxel_keys = {
             "KEY_A": pyxel.KEY_A,
@@ -156,14 +173,14 @@ class Board:
                 y = row * self.tiles_size # Convert row to screen y-coordinate.
                 pyxel.blt(x, y, *self.scenery_images[pos], colkey=self.bg_color_sprites)  # Draw the matching tile.
 
-        pyxel.text(125,5, "Time: " + str(self.__timer), 9)
+        pyxel.text(125,7, "Time: " + str(self.__timer), 7)
         # Drawing the chef. Parameters of pyxel.blt are (x, y, sprite_tuple)
 
-        pyxel.text(125,13,"Score: " + str(self.__score), 8)
+        pyxel.text(125,14,"Score: " + str(self.__score), 7)
  
-        pyxel.text(125,21,"Failures: " + str(self.__failures) , 3)
+        pyxel.text(125,21,"Failures: " + str(self.__failures) , 7)
 
-        pyxel.text(13 , 13  ,"Orders: " + str(self.__orders), 10)
+        pyxel.text(13 , 13  ,"Orders: " + str(self.__orders), 7)
         
        # pyxel.text()
         # * used to unpack the sprite tuple
@@ -183,5 +200,13 @@ class Board:
         # for ingredient in self.ingredients:
         #     pyxel.blt(x, y, *ingredient.image)
         #     x += 20
+    def get_station(self, col, row):
+        for station in self.stations:
+            if station.col == col and station.row == row:
+                return station
+
+        return None
+            
+
 
       
