@@ -1,31 +1,29 @@
+#!/usr/bin/env python3
 
+# © 2026 norixa0, albertochamaquito8-create. All rights reserved.
 
-
-class Dish :
+class Dish:
     def __init__(self):
-        self.ingredients=[]
-        self.is_empty = False
+        self.ingredients = []
 
-    @property 
-    def ingredients(self)->list:
+    # ---- PROPERTIES ----
+    @property
+    def ingredients(self) -> list:
         return self.__ingredients
-    
+
+    # ---- SETTERS ----
     @ingredients.setter
     def ingredients(self, ingredients: list):
         if not isinstance(ingredients, list):
-            raise TypeError("ingredients must be a list")
+            raise TypeError("Ingredients must be a list")
         self.__ingredients = ingredients
 
+    # ---- METHODS ----
+    def is_empty(self):
+        """Return True when the dish contains no ingredients."""
+        return len(self.ingredients) == 0
 
-    def is_empty(self): # Checks if the list is empty 
-        empty=False
-        if len(self.ingredients)==0:
-            empty=True
-        return empty 
-        
     def add_ingredient(self, ingredient):
+        """Add an ingredient to the dish."""
         self.ingredients.append(ingredient)
-
-
-    
 

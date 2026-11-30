@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 
 # © 2026 norixa0, albertochamaquito8-create. All rights reserved.
@@ -27,18 +26,19 @@ class Board:
         self.__tiles_size = self.__config_data["TILES_SIZE"] # Tile size in pixels (16x16 default)
         self.__bg_color_sprites = self.__config_data["BG_COLOR_SPRITES"] # Self explanatory
         self.__controls = self.__config_data["CHEF_DIRECTIONS"]["controls"] # Controls for each chef
-        self.__frame_count=0
-        self.__timer=0
-        self.__score=0
-        self.__failures=0
-        self.__orders=0
-       
-        self.stations = []
+        self.__frame_count = 0
+        self.__timer = 0
+        self.__score = 0
+        self.__failures = 0
+        self.__orders = 0
 
-        for row in range(len(self.kitchen_map)): 
-            for column in range(len(self.kitchen_map[row])):
-                pos = self.kitchen_map[row][column]
-                if pos in ("o", "b", "r", "t"):
+        self.stations = [] # List of Station objects, that will be created based on the kitchen_map. 
+        # Each station will have a kind (o, b, r, t) and a position (col, row). The content of the station will be None at the beginning.
+
+        for row in range(len(self.kitchen_map)): # Iterate through the 9 rows of the kitchen map
+            for column in range(len(self.kitchen_map[row])): # Iterate through the 12 columns of the kitchen map
+                pos = self.kitchen_map[row][column] 
+                if pos in ("o", "b", "r", "t"): # If the position is a station, create a Station object and append it to the stations list.
                     station = Station(column, row, pos, None)
                     self.stations.append(station)
 
@@ -62,7 +62,7 @@ class Board:
         self.__scenery_images = self.__resources["SCENERY_IMAGES"] # Scenery images in format. 
         self.__chef_images = self.__resources["CHEF_IMAGES"] # Chef images in format.
 
-        # The board contains two Chefs
+        # Create the chefs. One up, one down. We spawn them each in their zone
         self.__chef1 = Chef(self.width // 4, self.height // 3, "upper")
         self.__chef2 = Chef(self.width * 3 // 4, self.height * 3 // 4, "lower")
 

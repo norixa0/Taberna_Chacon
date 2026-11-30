@@ -1,3 +1,7 @@
+#!/usr/bin/env python3
+
+# © 2026 norixa0, albertochamaquito8-create. All rights reserved.
+
 class Ingredient:
     """ This class contains a simple ingredient. It has a name and an image.
     The image is a read only attribute that depends on the name. In the
