@@ -2,23 +2,10 @@
 
 # © 2026 norixa0, albertochamaquito8-create. All rights reserved.
 
-import json
-
 class Chef:
-    def __init__(self, x: int, y: int, location: str):
-        """:param x: the x of the chef
-        :param y: the y of the chef
-        :param location: the location of the chef (must be in CHEF_POSITIONS)
-        """
-        with open("objects/assets/config.json", "r") as file: # Read config.json
-           self.__config_data = json.load(file)
-        with open("objects/assets/resources.json", "r") as file: 
-            self.__resources = json.load(file)
-
-
-        self.__chef_positions = tuple(self.__config_data["CHEF_POSITIONS"]) # Valid positions for the chef to be in (upper, lower)
-        self.__chef_directions = tuple(self.__config_data["CHEF_DIRECTIONS"]["valid"]) # Valid directions for the chef to move (up, down, left, right, and diagonals)
-        self.__proximity_action_distance = self.__config_data["PROXIMITY_ACTION_DISTANCE"] # Distance in pixels to interact with objects
+    def __init__(self, x: int, y: int, location: str, board: "Board"):
+        # Board object, compulsory.
+        self.__board = board
 
         # Assign attributes
         self.x = x
@@ -56,8 +43,8 @@ class Chef:
         the image in the image bank. (image_bank, starting_x,
         starting_y, horizontal_size, vertical_size)
         """
-        if self.__location in self.__resources["CHEF_IMAGES"]:
-            return tuple(self.__resources["CHEF_IMAGES"][self.__location][self.__direction])
+        if self.__location in self.__board.chef_images:
+            return tuple(self.__board.chef_images[self.__location][self.__direction])
 
     @property
     def has_item(self) -> bool:
@@ -89,8 +76,8 @@ class Chef:
     def location(self, location: str):
         if not isinstance(location, str):
             raise TypeError("The position of the Chef must be a str")
-        if location.lower() not in self.__chef_positions:
-            raise ValueError("The valid positions are " + str(self.__chef_positions))
+        if location.lower() not in self.__board.chef_positions:
+            raise ValueError("The valid positions are " + str(self.__board.chef_positions))
         # We create it as private constant as Chefs will never change area
         self.__location = location.lower()
 
@@ -98,8 +85,8 @@ class Chef:
     def direction(self, direction: str):
         if not isinstance(direction, str):
             raise TypeError("The direction must be a string")
-        if direction.lower() not in self.__chef_directions:
-            raise ValueError("The valid directions are " + str(self.__chef_directions))
+        if direction.lower() not in self.__board.chef_directions:
+            raise ValueError("The valid directions are " + str(self.__board.chef_directions))
         self.__direction = direction.lower()
 
     @has_item.setter
@@ -116,16 +103,14 @@ class Chef:
 
 
     # ---- METHODS ---- 
-    # indicate "Board" with "" so the program doesn't crash for not importing Board (would give problems)
-    def move(self, direction: str, board: "Board"):
+    def move(self, direction: str):
         """ Moving the chef
         :param direction: a string containing the direction to move
-        :param board: the Board object, to check the size of the board and avoid moving out of it
         :return: None
         """
 
-        board_x_size = board.width
-        board_y_size = board.height
+        board_x_size = self.__board.width
+        board_y_size = self.__board.height
 
         # If direction is not valid, it will raise an error in the setter of direction
         self.direction = direction.lower() # Change the direction of the chef to the new one (for sprite animation)
@@ -149,34 +134,35 @@ class Chef:
                 self.y += 1
 
 
-    def get_facing_tile(self, board: "Board"):
+    def get_facing_tile(self):
             """ This method returns the tile that the chef is facing, based on its direction and position.
-            :param board: the Board object
             :return: a tuple with the coordinates of the tile that the chef is facing (x, y)
             """
-            tiles_size = board.tiles_size # the size of the tiles in the board 
+            tiles_size = self.__board.tiles_size # the size of the tiles in the board 
+            proximity_action_distance = self.__board.proximity_action_distance
             # We will check the direction of the chef and its position to return the tile that it is facing. We will also check if the chef is close enough to the tile to interact with it, based on the proximity_action_distance attribute.
             if self.direction == "up" or self.direction == "left-up" or self.direction == "right-up":
-                if self.location == "upper" and self.y in range(tiles_size*2, tiles_size*3 + self.__proximity_action_distance): # checks if the chef in within range to interact.
+                if self.location == "upper" and self.y in range(tiles_size*2, tiles_size*3 + proximity_action_distance): # checks if the chef in within range to interact.
                     return (int((self.x + tiles_size/2)//tiles_size)*tiles_size, tiles_size*2) # returns (x,y) of the tile (station) that the chef is facing. 
-                if self.location == "lower" and self.y in range(tiles_size*6, tiles_size*7 + self.__proximity_action_distance): # same but for the lower chef looking at the middle stations.
+                if self.location == "lower" and self.y in range(tiles_size*6, tiles_size*7 + proximity_action_distance): # same but for the lower chef looking at the middle stations.
                     return (int((self.x + tiles_size/2)//tiles_size)*tiles_size, tiles_size*6)
                 
             if self.direction == "down" or self.direction == "left-down" or self.direction == "right-down": # we do the same but for the down direction, checking if the chef is close enough to the tile to interact with it.
-                if self.location == "upper" and self.y in range(tiles_size*5 - self.__proximity_action_distance, tiles_size*6):
+                if self.location == "upper" and self.y in range(tiles_size*5 - proximity_action_distance, tiles_size*6):
                     return (int((self.x + tiles_size/2)//tiles_size)*tiles_size, tiles_size*6)
-                if self.location == "lower" and self.y in range(tiles_size*9 - self.__proximity_action_distance, tiles_size*10):
+                if self.location == "lower" and self.y in range(tiles_size*9 - proximity_action_distance, tiles_size*10):
                     return (int((self.x + tiles_size/2)//tiles_size)*tiles_size, tiles_size*10)
             return None # if the chef is not facing any tile or is not close enough to interact with it, return None
 
-    def act(self, board: "Board"):
+    def act(self):
         """ This method allows the chef to interact with items.
-        :param board: the Board object, to find the station and interact
         :return: None
         """
         self.acting = not self.acting 
-        tile = self.get_facing_tile(board) # get the tile that the chef is facing
+        tile = self.get_facing_tile() # get the tile that the chef is facing
         if not tile: 
             return # if the chef is not facing any tile, skip the rest of the method
-        station = board.find_station(tile) # find the station that is in that tile
-        # here goes all the code after we get station done.
+        if self.__board.get_station(tile[0], tile[1]) is None: 
+            return # if there is no station in that tile, skip the rest of the method
+        station = self.__board.get_station(tile[0], tile[1]) # find the station that is in that tile
+        print(f"Chef is facing station at {station.col}, {station.row} of kind {station.kind}") # for debugging purposes

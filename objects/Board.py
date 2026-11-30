@@ -26,11 +26,14 @@ class Board:
         self.__tiles_size = self.__config_data["TILES_SIZE"] # Tile size in pixels (16x16 default)
         self.__bg_color_sprites = self.__config_data["BG_COLOR_SPRITES"] # Self explanatory
         self.__controls = self.__config_data["CHEF_DIRECTIONS"]["controls"] # Controls for each chef
-        self.__frame_count = 0
-        self.__timer = 0
-        self.__score = 0
-        self.__failures = 0
-        self.__orders = 0
+        self.__chef_positions = tuple(self.__config_data["CHEF_POSITIONS"])
+        self.__chef_directions = tuple(self.__config_data["CHEF_DIRECTIONS"]["valid"])
+        self.__proximity_action_distance = self.__config_data["PROXIMITY_ACTION_DISTANCE"]
+        self.__frame_count = self.__config_data["STARTING_FRAME_COUNT"]
+        self.__timer = self.__config_data["STARTING_TIMER"]
+        self.__score = self.__config_data["STARTING_SCORE"]
+        self.__failures = self.__config_data["STARTING_FAILURES"]
+        self.__orders = self.__config_data["STARTING_ORDERS"]
 
         self.stations = [] # List of Station objects, that will be created based on the kitchen_map. 
         # Each station will have a kind (o, b, r, t) and a position (col, row). The content of the station will be None at the beginning.
@@ -38,8 +41,11 @@ class Board:
         for row in range(len(self.kitchen_map)): # Iterate through the 9 rows of the kitchen map
             for column in range(len(self.kitchen_map[row])): # Iterate through the 12 columns of the kitchen map
                 pos = self.kitchen_map[row][column] 
-                if pos in ("o", "b", "r", "t"): # If the position is a station, create a Station object and append it to the stations list.
-                    station = Station(column, row, pos, None)
+                x = column * self.tiles_size # Convert column to screen x-coordinate.
+                y = row * self.tiles_size # Convert row to screen y-coordinate.
+                if pos in self.__config_data["STATIONS_CHAR"]: # If the position can hold a station, create a Station object and append it to the stations list.
+                    kind = self.__config_data["STATIONS_KIND"][self.__config_data["STATIONS_CHAR"].index(pos)] # Find the kind of station based on the character in the kitchen map.
+                    station = Station(x, y, kind, None)
                     self.stations.append(station)
 
 
@@ -63,8 +69,8 @@ class Board:
         self.__chef_images = self.__resources["CHEF_IMAGES"] # Chef images in format.
 
         # Create the chefs. One up, one down. We spawn them each in their zone
-        self.__chef1 = Chef(self.width // 4, self.height // 3, "upper")
-        self.__chef2 = Chef(self.width * 3 // 4, self.height * 3 // 4, "lower")
+        self.__chef1 = Chef(self.width // 4, self.height // 3, "upper", self)
+        self.__chef2 = Chef(self.width * 3 // 4, self.height * 3 // 4, "lower", self)
 
         # List of ingredients, assign them an object and append them to self.ingredients.
         NAMES = ('chorizo', 'potato', 'onion', 'tomato', 'eggs')
@@ -113,6 +119,18 @@ class Board:
     def chef_images(self) -> dict:
         return self.__chef_images
 
+    @property
+    def chef_positions(self) -> tuple:
+        return self.__chef_positions
+
+    @property
+    def chef_directions(self) -> tuple:
+        return self.__chef_directions
+
+    @property
+    def proximity_action_distance(self) -> int:
+        return self.__proximity_action_distance
+
     
     # ---- METHODS ----
     def update(self):
@@ -132,7 +150,7 @@ class Board:
             # Check if the movement keys are pressed for each chef
             for direction, key_name in chef_controls["movement"].items():
                 if pyxel.btn(self.__pyxel_keys[key_name]):
-                    chef.move(direction, self) # Move the chef in the direction if the key is pressed
+                    chef.move(direction) # Move the chef in the direction if the key is pressed
                     # If both horizontal and vertical directions are pressed, we will combine them to make a diagonal movement.
                     if direction == "left" or direction == "right":
                         horizontal_direction = direction
@@ -146,8 +164,6 @@ class Board:
             # btnp detects just one press. Action key is pressed, we will call the act method of the chef.
             if pyxel.btnp(self.__pyxel_keys[chef_controls["action"]]):
                 chef.act() # activate the action of the chef (change the acting attribute to True or False, depending on its previous state)
-            print(self.__chef1.get_facing_tile(self))
-            print(self.__chef2.get_facing_tile(self)) 
 
         self.__frame_count += 1  
         if self.__frame_count == 30: #this is the loop used for making the counter 
@@ -168,31 +184,22 @@ class Board:
             # column represents the horizontal position.
             for column in range(len(self.kitchen_map[row])):
                 pos = self.kitchen_map[row][column]  # Character at this map position
-
                 x = column * self.tiles_size  # Convert column to screen x-coordinate.
                 y = row * self.tiles_size # Convert row to screen y-coordinate.
                 pyxel.blt(x, y, *self.scenery_images[pos], colkey=self.bg_color_sprites)  # Draw the matching tile.
 
-        pyxel.text(125,7, "Time: " + str(self.__timer), 7)
-        # Drawing the chef. Parameters of pyxel.blt are (x, y, sprite_tuple)
+        # Statistics for the game: time, score, failures and orders.
+        pyxel.text(125, 7, "Time: " + str(self.__timer), 7)
+        pyxel.text(125, 14, "Score: " + str(self.__score), 7)
+        pyxel.text(125, 21, "Failures: " + str(self.__failures), 7)
+        pyxel.text(13, 13, "Orders: " + str(self.__orders), 7)
 
-        pyxel.text(125,14,"Score: " + str(self.__score), 7)
- 
-        pyxel.text(125,21,"Failures: " + str(self.__failures) , 7)
-
-        pyxel.text(13 , 13  ,"Orders: " + str(self.__orders), 7)
-        
-       # pyxel.text()
         # * used to unpack the sprite tuple
+        # Drawing the first chef
         pyxel.blt(self.__chef1.x, self.__chef1.y, *self.__chef1.image, colkey=self.bg_color_sprites)
 
         # Drawing the second chef
         pyxel.blt(self.__chef2.x, self.__chef2.y, *self.__chef2.image, colkey=self.bg_color_sprites)
-
-        # A text to show the position of the chef, parameters of
-        # pyxel.text are (x, y, text, color)
-        # pyxel.text(10, 1, f"({self.__chef1.x}, {self.__chef1.y})", 7)
-        # pyxel.text(10, 10, f"({self.__chef2.x}, {self.__chef2.y})", 7)
 
         # Drawing ingredients 
         # y = 20
@@ -200,12 +207,14 @@ class Board:
         # for ingredient in self.ingredients:
         #     pyxel.blt(x, y, *ingredient.image)
         #     x += 20
-    def get_station(self, col, row):
-        for station in self.stations:
-            if station.col == col and station.row == row:
-                return station
 
-        return None
+
+    def get_station(self, col: int, row: int):
+        """ This method returns the station object that is in the given col and row."""
+        for station in self.stations:
+            if station.col == col and station.row == row: # If the station is in the given col and row, return it.
+                return station
+        return None # return none if there is no station in the given col and row
             
 
 

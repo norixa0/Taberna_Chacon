@@ -22,8 +22,8 @@ class Board:
         self.service_h=service_h
 
         # The board will contain two Chefs
-        self.chef1 = Chef(self.width // 4, self.height // 4, "upper")
-        self.chef2 = Chef(self.width * 3 // 4, self.height * 3 // 4, "lower")
+        self.chef1 = Chef(self.width // 4, self.height // 4, "upper", self)
+        self.chef2 = Chef(self.width * 3 // 4, self.height * 3 // 4, "lower", self)
         # The board will contain a list of ingredients
         NAMES = ('chorizo', 'potato', 'onion', 'tomato', 'eggs')
         self.ingredients = []
@@ -130,25 +130,25 @@ class Board:
             pyxel.quit()
         # To move the chef1
         if pyxel.btn(pyxel.KEY_LEFT):
-            self.chef1.move("left", self)
+            self.chef1.move("left")
         if pyxel.btn(pyxel.KEY_RIGHT):
-            self.chef1.move("right", self)
+            self.chef1.move("right")
         if pyxel.btn(pyxel.KEY_UP):
-            self.chef1.move("up", self)
+            self.chef1.move("up")
         if pyxel.btn(pyxel.KEY_DOWN):
-            self.chef1.move("down", self)
+            self.chef1.move("down")
         # We use btnp so it detects just 1 press
         if pyxel.btnp(pyxel.KEY_RSHIFT):
             self.chef1.act()
         # To move the chef2, if we use elif it cannot move in diagonal
         if pyxel.btn(pyxel.KEY_A):
-            self.chef2.move("left", self)
+            self.chef2.move("left")
         elif pyxel.btn(pyxel.KEY_D):
-            self.chef2.move("right", self)
+            self.chef2.move("right")
         elif pyxel.btn(pyxel.KEY_W):
-            self.chef2.move("up", self)
+            self.chef2.move("up")
         elif pyxel.btn(pyxel.KEY_S):
-            self.chef2.move("down", self)
+            self.chef2.move("down")
         # We use btnp so it detects just 1 press
         elif pyxel.btnp(pyxel.KEY_LSHIFT):
             self.chef2.act()
