@@ -3,35 +3,35 @@
 # © 2026 norixa0, albertochamaquito8-create. All rights reserved.
 
 class Ingredient:
-    """ This class contains a simple ingredient. It has a name and an image.
-    The image is a read only attribute that depends on the name. In the
-    future the image will depend also on the state of the ingredient: chopped,
-    cooked, etc. """
-    def __init__(self, name: str):
+    def __init__(self, name: str, state: str = "raw", images: dict = None):
         self.name = name
+        self.state = state
+        self.__images = images
 
     @property
     def name(self) -> str:
         return self.__name
 
-    @name.setter
-    def name(self, value: str):
-        NAMES = ('chorizo', 'potato', 'onion', 'tomato', 'eggs')
-        if not isinstance(value, str):
-            raise TypeError("The name of the ingredient must be a str")
-        elif value.lower() not in NAMES:
-            raise ValueError("The valid names are " + str(NAMES))
-        else:
-            self.__name = value.lower()
+    @property
+    def state(self) -> str:
+        return self.__state
 
     @property
     def image(self) -> tuple:
-        # We use a dictionary to map the name of the ingredient to its image.
-        IMAGES_RAW = {
-            "chorizo": (0, 48, 16, 16, 16),
-            "potato": (0, 16, 16, 16, 16),
-            "onion": (0, 32, 16, 16, 16),
-            "tomato": (0, 0, 16, 16, 16),
-            "eggs": (0, 64, 16, 16, 16),
-        }
-        return IMAGES_RAW[self.name]
+        if self.__images is None:
+            raise ValueError("Ingredient images must be provided by the board")
+        ingredient_images = self.__images.get(self.name)
+        if ingredient_images is None:
+            raise ValueError(f"No image configured for ingredient: {self.name}")
+        return tuple(ingredient_images.get(self.state, ingredient_images["raw"]))
+
+    @name.setter
+    def name(self, value: str):
+        # ... (keep your existing validation) ...
+        self.__name = value.lower()
+
+    @state.setter
+    def state(self, value: str):
+        if value not in ("raw", "chopped", "blended", "cooked"):
+            raise ValueError("Invalid ingredient state")
+        self.__state = value

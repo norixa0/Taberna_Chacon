@@ -123,22 +123,22 @@ class Chef:
         self.direction = direction.lower() # Change the direction of the chef to the new one (for sprite animation)
         # We can move the chef to the right if its x + size is < width
         if direction == "right" and self.x + self.image[3] < board_x_size:
-            self.x += 1
+            self.x += 2
         # We can move the chef to the left if its x-coordinate is > 0
         elif direction == "left" and self.x > 0:
-            self.x -= 1
+            self.x -= 2
         # We can move it up if its y > 0
         elif direction == 'up' and self.y > 0:
             if self.__location == "lower" and self.y - 1 > 14 + (board_y_size // 2): # We add 14 to avoid the chef going into the middle line, and we add half of the board height to avoid going into the upper area
-                self.y -= 1
+                self.y -= 2
             elif self.__location == "upper" and self.y - 1 > 36: # We add 36 to avoid the chef going into the upper area, as the upper area starts at y=36
-                self.y -= 1
+                self.y -= 2
         # Finally, it can be moved down if its y + size is < height
         elif direction == "down" and self.y + self.image[4] < board_y_size:
             if self.__location == "lower" and self.y + 1 < board_y_size - 32: # We add 32 to avoid the chef going into the lower area, as the lower area starts at y=board_y_size-32
-                self.y += 1
+                self.y += 2
             elif self.__location == "upper" and self.y + 1 < (board_y_size // 2) - 8: # We add 8 to avoid the chef going into the middle line, and we add half of the board height to avoid going into the lower area
-                self.y += 1
+                self.y += 2
 
 
     def get_facing_tile(self):
@@ -191,7 +191,10 @@ class Chef:
             if isinstance(self.carried_item, Dish):
                 # Add ingredient from a drawer
                 if station.kind in self.board.ingredients:
-                    ingredient = Ingredient(station.kind.lower())
+                    ingredient = Ingredient(
+                        station.kind.lower(),
+                        images=self.board.ingredient_images,
+                    )
                     self.carried_item.add_ingredient(ingredient)
                     print(f"Added {station.kind} to dish, now has {len(self.carried_item.ingredients)} ingredients")
                     

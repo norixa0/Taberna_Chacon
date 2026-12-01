@@ -74,6 +74,7 @@ class Board:
         # The lists in json file is in format: [bank, row, column, width, height]
         self.__scenery_images = self.__resources["SCENERY_IMAGES"] # Scenery images in format. 
         self.__chef_images = self.__resources["CHEF_IMAGES"] # Chef images in format.
+        self.__ingredient_images = self.__resources["INGREDIENT_IMAGES"]
 
         # Create the chefs. One up, one down. We spawn them each in their zone
         self.__chef1 = Chef(self.width // 4, self.height // 3, "upper", self)
@@ -124,6 +125,10 @@ class Board:
     @property
     def chef_images(self) -> dict:
         return self.__chef_images
+
+    @property
+    def ingredient_images(self) -> dict:
+        return self.__ingredient_images
 
     @property
     def chef_positions(self) -> tuple:

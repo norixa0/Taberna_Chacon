@@ -16,7 +16,7 @@
     "STATIONS_CHAR": ["o", "e", "c", "b", "r", "s", "P", "B", "k", "t", "p", "d", "n", "R", "T", "C"],
     "STATIONS_KIND": ["Onion", "Eggs", "Chorizo", "Board", "Blender", "Serve", "Pass", "Bin", "Sink", "Tomato", "Potato", "Board", "Pan", "Return", "Plates", "Counter"],
     "IS_SURFACE_STATION": ["Board", "Pan", "Blender", "Pass", "Counter"],
-    "INGREDIENTS": ["Onion", "Egg", "Chorizo", "Tomato", "Potato"],
+    "INGREDIENTS": ["Onion", "Eggs", "Chorizo", "Tomato", "Potato"],
 
 
     "KITCHEN_MAP": [
