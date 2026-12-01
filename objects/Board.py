@@ -7,6 +7,7 @@ import pyxel
 from objects.Chef import Chef
 from objects.Ingredient import Ingredient
 from objects.Station import Station
+from objects.Dish import Dish
 
 class Board:
     def __init__(self):
@@ -36,7 +37,6 @@ class Board:
         self.__orders = self.__config_data["STARTING_ORDERS"]
 
         self.stations = [] # List of Station objects, that will be created based on the kitchen_map. 
-        # Each station will have a kind (o, b, r, t) and a position (col, row). The content of the station will be None at the beginning.
 
         for row in range(len(self.kitchen_map)): # Iterate through the 9 rows of the kitchen map
             for column in range(len(self.kitchen_map[row])): # Iterate through the 12 columns of the kitchen map
@@ -44,9 +44,13 @@ class Board:
                 x = column * self.tiles_size # Convert column to screen x-coordinate.
                 y = row * self.tiles_size # Convert row to screen y-coordinate.
                 if pos in self.__config_data["STATIONS_CHAR"]: # If the position can hold a station, create a Station object and append it to the stations list.
-                    kind = self.__config_data["STATIONS_KIND"][self.__config_data["STATIONS_CHAR"].index(pos)] # Find the kind of station based on the character in the kitchen map.
-                    station = Station(x, y, kind, None)
-                    self.stations.append(station)
+                    station_position = 0
+                    for station_char in self.__config_data["STATIONS_CHAR"]: # Iterate through the station characters to find the kind of station that corresponds to the character in the kitchen map. 
+                        if station_char == pos:
+                            kind = self.__config_data["STATIONS_KIND"][station_position] # Get the kind of station that corresponds to the character in the kitchen map.
+                        station_position += 1
+                    station = Station(x, y, kind, None) # Create a Station object with the x, y coordinates, kind and no content (None)
+                    self.stations.append(station) # Append the station to the stations list.
 
 
         # These cannot be in the json file, because json stores them as strings, and we need the pyxel.KEY_ constants.
@@ -165,7 +169,7 @@ class Board:
             if pyxel.btnp(self.__pyxel_keys[chef_controls["action"]]):
                 chef.act() # activate the action of the chef (change the acting attribute to True or False, depending on its previous state)
 
-        self.__frame_count += 1  
+        self.__frame_count += 1
         if self.__frame_count == 30: #this is the loop used for making the counter 
             self.__timer = self.__timer + 1 #we add 1 second for every 30 iterations that the program has done 
             self.__frame_count = 0 # Resets the frame counter to start counting the next second
@@ -175,7 +179,7 @@ class Board:
         the game (30fps). This is dedicated to draw everything needed on screen.
         """
         # Erasing previous frame
-        pyxel.cls(0)
+        pyxel.cls(0) 
 
         # Iterate through the 11 map rows.
         # row represents the vertical position in the map.
@@ -189,7 +193,7 @@ class Board:
                 pyxel.blt(x, y, *self.scenery_images[pos], colkey=self.bg_color_sprites)  # Draw the matching tile.
 
         # Statistics for the game: time, score, failures and orders.
-        pyxel.text(125, 7, "Time: " + str(self.__timer), 7)
+        pyxel.text(125, 7, "Time: " + str(self.__timer), 7) 
         pyxel.text(125, 14, "Score: " + str(self.__score), 7)
         pyxel.text(125, 21, "Failures: " + str(self.__failures), 7)
         pyxel.text(13, 13, "Orders: " + str(self.__orders), 7)
@@ -201,6 +205,26 @@ class Board:
         # Drawing the second chef
         pyxel.blt(self.__chef2.x, self.__chef2.y, *self.__chef2.image, colkey=self.bg_color_sprites)
 
+        # --- Drawing what the chefs are holding ---
+        for chef in (self.__chef1, self.__chef2):
+            if chef.carried_item is not None:
+                if isinstance(chef.carried_item, Dish):
+                    # Calculate position to the right of the chef
+                    dish_x = chef.x + 12
+                    dish_y = chef.y + 2
+                    
+                    # Draw the empty dish using the sprite from resources.json
+                    pyxel.blt(dish_x, dish_y, *self.__scenery_images["dish"], colkey=self.bg_color_sprites)
+                    
+                    # Draw the last ingredient on top of the dish
+                    if not chef.carried_item.is_empty():
+                        last_ingredient = chef.carried_item.ingredients[-1]
+                        pyxel.blt(dish_x, dish_y, *last_ingredient.image, colkey=self.bg_color_sprites)
+                        
+                elif isinstance(chef.carried_item, Ingredient):
+                    pyxel.blt(chef.x + 12, chef.y + 2, *chef.carried_item.image, colkey=self.bg_color_sprites)
+
+                    
         # Drawing ingredients 
         # y = 20
         # x = 30

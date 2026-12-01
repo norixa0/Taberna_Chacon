@@ -57,12 +57,12 @@ class Station:
             raise TypeError("Content must be an object or None")
         self.__content = content
 
-    # ---- METHODS ----
-    def draw(self):
-        """Draw the station's content at its tile position."""
-        if self.content is not None:
-            # Convert tile coordinates to pixels before calling Pyxel.
-            x = self.col * self.TILE_SIZE
-            y = self.row * self.TILE_SIZE
-            pyxel.blt(x, y, *self.content.image)
+    # # ---- METHODS ----
+    # def draw(self):
+    #     """Draw the station's content at its tile position."""
+    #     if self.content is not None:
+    #         # Convert tile coordinates to pixels before calling Pyxel.
+    #         x = self.col * self.TILE_SIZE
+    #         y = self.row * self.TILE_SIZE
+    #         pyxel.blt(x, y, *self.content.image)
 

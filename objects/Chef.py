@@ -2,6 +2,9 @@
 
 # © 2026 norixa0, albertochamaquito8-create. All rights reserved.
 
+from objects.Dish import Dish
+from objects.Ingredient import Ingredient
+
 class Chef:
     def __init__(self, x: int, y: int, location: str, board: "Board"):
         # Board object, compulsory.
@@ -15,7 +18,7 @@ class Chef:
 
         # At the beginning it has no item and is not acting
         # Set attribs with properties and setters
-        self.has_item = False
+        self.carried_item = None
         self.acting = False
 
 
@@ -47,8 +50,8 @@ class Chef:
             return tuple(self.__board.chef_images[self.__location][self.__direction])
 
     @property
-    def has_item(self) -> bool:
-        return self.__has_item
+    def carried_item(self) -> object:
+        return self.__carried_item
 
     @property
     def acting(self) -> bool:
@@ -89,11 +92,11 @@ class Chef:
             raise ValueError("The valid directions are " + str(self.__board.chef_directions))
         self.__direction = direction.lower()
 
-    @has_item.setter
-    def has_item(self, item: bool):
-        if not isinstance(item, bool):
-            raise TypeError("The 'has_item' attribute must be a bool")
-        self.__has_item = item
+    @carried_item.setter
+    def carried_item(self, item: object):
+        if not isinstance(item, (object, type(None))):
+            raise TypeError("The 'carried_item' attribute must be an object or None")
+        self.__carried_item = item
 
     @acting.setter
     def acting(self, acting: bool):
@@ -162,7 +165,35 @@ class Chef:
         tile = self.get_facing_tile() # get the tile that the chef is facing
         if not tile: 
             return # if the chef is not facing any tile, skip the rest of the method
-        if self.__board.get_station(tile[0], tile[1]) is None: 
-            return # if there is no station in that tile, skip the rest of the method
+        
         station = self.__board.get_station(tile[0], tile[1]) # find the station that is in that tile
-        print(f"Chef is facing station at {station.col}, {station.row} of kind {station.kind}") # for debugging purposes
+        if station is None: 
+            return # if there is no station in that tile, skip the rest of the method
+        
+        # --- IF CHEF HAS EMPTY HANDS ---
+        if self.carried_item is None:
+            # Get a new empty dish from the Plates stack
+            if station.kind == "Plates":
+                self.carried_item = Dish()
+                print("Picked up an empty dish")
+                
+            # Pick up whatever is on the station (a dish with food, or a pan with food)
+            elif station.content is not None:
+                self.carried_item = station.content
+                station.content = None
+                print(f"Picked up item from {station.kind}")
+
+        # --- IF CHEF IS CARRYING A DISH ---
+        else:
+            if isinstance(self.carried_item, Dish):
+                # Add ingredient from a drawer
+                if station.kind in ("Onion", "Tomato", "Potato", "Chorizo", "Egg"):
+                    ingredient = Ingredient(station.kind.lower())
+                    self.carried_item.add_ingredient(ingredient)
+                    print(f"Added {station.kind} to dish")
+                    
+                # Leave the dish on an empty station
+                elif station.content is None and station.kind in ("Board", "Pan", "Blender", "Pass"):
+                    station.content = self.carried_item
+                    self.carried_item = None
+                    print(f"Left dish on {station.kind}")
