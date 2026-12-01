@@ -24,6 +24,10 @@ class Chef:
 
     # ---- PROPERTIES ---- 
     @property
+    def board(self) -> "Board":
+        return self.__board
+    
+    @property
     def x(self) -> int:
         return self.__x
 
@@ -174,8 +178,7 @@ class Chef:
         if self.carried_item is None:
             # Get a new empty dish from the Plates stack
             if station.kind == "Plates":
-                self.carried_item = Dish()
-                print("Picked up an empty dish")
+                self.carried_item = Dish(self.board)
                 
             # Pick up whatever is on the station (a dish with food, or a pan with food)
             elif station.content is not None:
@@ -187,13 +190,13 @@ class Chef:
         else:
             if isinstance(self.carried_item, Dish):
                 # Add ingredient from a drawer
-                if station.kind in ("Onion", "Tomato", "Potato", "Chorizo", "Egg"):
+                if station.kind in self.board.ingredients:
                     ingredient = Ingredient(station.kind.lower())
                     self.carried_item.add_ingredient(ingredient)
-                    print(f"Added {station.kind} to dish")
+                    print(f"Added {station.kind} to dish, now has {len(self.carried_item.ingredients)} ingredients")
                     
                 # Leave the dish on an empty station
-                elif station.content is None and station.kind in ("Board", "Pan", "Blender", "Pass"):
+                elif station.content is None and station.kind in self.board.is_surface_station:
                     station.content = self.carried_item
                     self.carried_item = None
                     print(f"Left dish on {station.kind}")

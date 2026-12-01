@@ -27,9 +27,12 @@ class Board:
         self.__tiles_size = self.__config_data["TILES_SIZE"] # Tile size in pixels (16x16 default)
         self.__bg_color_sprites = self.__config_data["BG_COLOR_SPRITES"] # Self explanatory
         self.__controls = self.__config_data["CHEF_DIRECTIONS"]["controls"] # Controls for each chef
-        self.__chef_positions = tuple(self.__config_data["CHEF_POSITIONS"])
-        self.__chef_directions = tuple(self.__config_data["CHEF_DIRECTIONS"]["valid"])
-        self.__proximity_action_distance = self.__config_data["PROXIMITY_ACTION_DISTANCE"]
+        self.__chef_positions = tuple(self.__config_data["CHEF_POSITIONS"]) # Positions for each chef (upper and lower)
+        self.__chef_directions = tuple(self.__config_data["CHEF_DIRECTIONS"]["valid"]) # Valid directions for each chef (upper and lower)
+        self.__proximity_action_distance = self.__config_data["PROXIMITY_ACTION_DISTANCE"] # Distance in pixels that a chef must be from a station to be able to interact with it (default 16 pixels)
+        self.__ingredients = self.__config_data["INGREDIENTS"] # List of ingredients that can be used in the game  
+        self.__is_surface_station = self.__config_data["IS_SURFACE_STATION"] # List of stations that can hold a dish (Board, Pan, Blender, Pass, Counter)
+        # Starting values for the game, recommended to not modify them.
         self.__frame_count = self.__config_data["STARTING_FRAME_COUNT"]
         self.__timer = self.__config_data["STARTING_TIMER"]
         self.__score = self.__config_data["STARTING_SCORE"]
@@ -77,11 +80,10 @@ class Board:
         self.__chef2 = Chef(self.width * 3 // 4, self.height * 3 // 4, "lower", self)
 
         # List of ingredients, assign them an object and append them to self.ingredients.
-        NAMES = ('chorizo', 'potato', 'onion', 'tomato', 'eggs')
-        self.ingredients = []
-        for ingredient in NAMES:
-            ingr = Ingredient(ingredient)
-            self.ingredients.append(ingr)
+        # self.ingredients = []
+        # for ingredient in self.__ingredients:
+        #     ingr = Ingredient(ingredient)
+        #     self.ingredients.append(ingr)
 
         # Initialize pyxel
         pyxel.init(self.width, self.height, title=self.screen_title, display_scale=4)
@@ -134,6 +136,14 @@ class Board:
     @property
     def proximity_action_distance(self) -> int:
         return self.__proximity_action_distance
+
+    @property
+    def ingredients(self) -> list:
+        return self.__ingredients
+
+    @property
+    def is_surface_station(self) -> list:
+        return self.__is_surface_station
 
     
     # ---- METHODS ----
@@ -198,6 +208,20 @@ class Board:
         pyxel.text(125, 21, "Failures: " + str(self.__failures), 7)
         pyxel.text(13, 13, "Orders: " + str(self.__orders), 7)
 
+        # Drawing what is on the stations (must be before drawing the chefs, so they can be drawn on top of the stations)
+        for station in self.stations:
+            if station.content is not None:
+                if isinstance(station.content, Dish):
+                    # Draw the dish on the station
+                    pyxel.blt(station.col, station.row, *self.__scenery_images["dish"], colkey=self.bg_color_sprites)
+                    # Draw the last ingredient on top of the dish
+                    if not station.content.is_empty():
+                        last_ingredient = station.content.ingredients[-1]
+                        pyxel.blt(station.col, station.row, *last_ingredient.image, colkey=self.bg_color_sprites)
+                elif isinstance(station.content, Ingredient):
+                    # Draw a raw ingredient sitting on a station
+                    pyxel.blt(station.col, station.row, *station.content.image, colkey=self.bg_color_sprites)
+
         # * used to unpack the sprite tuple
         # Drawing the first chef
         pyxel.blt(self.__chef1.x, self.__chef1.y, *self.__chef1.image, colkey=self.bg_color_sprites)
@@ -209,13 +233,11 @@ class Board:
         for chef in (self.__chef1, self.__chef2):
             if chef.carried_item is not None:
                 if isinstance(chef.carried_item, Dish):
-                    # Calculate position to the right of the chef
+                    # Calculate position to the right-down of the chef
                     dish_x = chef.x + 12
-                    dish_y = chef.y + 2
-                    
+                    dish_y = chef.y + 4
                     # Draw the empty dish using the sprite from resources.json
                     pyxel.blt(dish_x, dish_y, *self.__scenery_images["dish"], colkey=self.bg_color_sprites)
-                    
                     # Draw the last ingredient on top of the dish
                     if not chef.carried_item.is_empty():
                         last_ingredient = chef.carried_item.ingredients[-1]
