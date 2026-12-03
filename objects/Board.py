@@ -8,6 +8,7 @@ from objects.Chef import Chef
 from objects.Ingredient import Ingredient
 from objects.Station import Station
 from objects.Dish import Dish
+from objects.Recipe import Recipe
 
 class Board:
     def __init__(self):
@@ -18,6 +19,11 @@ class Board:
             self.__config_data = json.load(file)
         with open("objects/assets/resources.json", "r") as file: 
             self.__resources = json.load(file)
+
+        # Load Recipes from config
+        self.__recipes = []
+        for r in self.__config_data["RECIPES"]:
+            self.__recipes.append(Recipe(r["name"], r["ingredients"], r["equipment"]))
 
         # Define parameters (obtains them from json file)
         self.__screen_title = self.__config_data["SCREEN_TITLE"] # Title for the root window
@@ -39,7 +45,7 @@ class Board:
         self.__failures = self.__config_data["STARTING_FAILURES"]
         self.__orders = self.__config_data["STARTING_ORDERS"]
 
-        self.stations = [] # List of Station objects, that will be created based on the kitchen_map. 
+        self.__stations = [] # List of Station objects, that will be created based on the kitchen_map. 
 
         for row in range(len(self.kitchen_map)): # Iterate through the 9 rows of the kitchen map
             for column in range(len(self.kitchen_map[row])): # Iterate through the 12 columns of the kitchen map
@@ -53,8 +59,10 @@ class Board:
                             kind = self.__config_data["STATIONS_KIND"][station_position] # Get the kind of station that corresponds to the character in the kitchen map.
                         station_position += 1
                     station = Station(x, y, kind, None) # Create a Station object with the x, y coordinates, kind and no content (None)
-                    self.stations.append(station) # Append the station to the stations list.
-
+                    self.__stations.append(station) # Append the station to the stations list.
+        
+        for x in self.__stations:
+            print(x.kind)
 
         # These cannot be in the json file, because json stores them as strings, and we need the pyxel.KEY_ constants.
         self.__pyxel_keys = {
@@ -94,6 +102,11 @@ class Board:
         pyxel.run(self.update, self.draw)
 
     # ---- PROPERTIES ----
+
+    @property
+    def recipes(self) -> list:
+        return self.__recipes
+    
     @property
     def screen_title(self) -> int:
         return self.__screen_title
@@ -214,7 +227,7 @@ class Board:
         pyxel.text(13, 13, "Orders: " + str(self.__orders), 7)
 
         # Drawing what is on the stations (must be before drawing the chefs, so they can be drawn on top of the stations)
-        for station in self.stations:
+        for station in self.__stations:
             if station.content is not None:
                 if isinstance(station.content, Dish):
                     # Draw the dish on the station
@@ -262,7 +275,7 @@ class Board:
 
     def get_station(self, col: int, row: int):
         """ This method returns the station object that is in the given col and row."""
-        for station in self.stations:
+        for station in self.__stations:
             if station.col == col and station.row == row: # If the station is in the given col and row, return it.
                 return station
         return None # return none if there is no station in the given col and row

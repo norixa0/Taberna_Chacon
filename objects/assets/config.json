@@ -17,6 +17,11 @@
     "STATIONS_KIND": ["Onion", "Eggs", "Chorizo", "Board", "Blender", "Serve", "Pass", "Bin", "Sink", "Tomato", "Potato", "Board", "Pan", "Return", "Plates", "Counter"],
     "IS_SURFACE_STATION": ["Board", "Pan", "Blender", "Pass", "Counter"],
     "INGREDIENTS": ["Onion", "Eggs", "Chorizo", "Tomato", "Potato"],
+    "RECIPES": [
+        {"name": "Gazpacho", "ingredients": ["Tomato", "Onion"], "equipment": "Blender"},
+        {"name": "Spanish Omelette", "ingredients": ["Potato", "Onion", "Eggs"], "equipment": "Pan"},
+        {"name": "Broken Eggs with Chorizo", "ingredients": ["Potato", "Eggs", "Chorizo"], "equipment": "Pan"}
+    ],
 
 
     "KITCHEN_MAP": [

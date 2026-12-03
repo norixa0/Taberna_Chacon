@@ -179,7 +179,7 @@ class Chef:
             # Get a new empty dish from the Plates stack
             if station.kind == "Plates":
                 self.carried_item = Dish(self.board)
-                
+                print("Picked up a new empty dish from the Plates stack")
             # Pick up whatever is on the station (a dish with food, or a pan with food)
             elif station.content is not None:
                 self.carried_item = station.content
@@ -191,10 +191,7 @@ class Chef:
             if isinstance(self.carried_item, Dish):
                 # Add ingredient from a drawer
                 if station.kind in self.board.ingredients:
-                    ingredient = Ingredient(
-                        station.kind.lower(),
-                        images=self.board.ingredient_images,
-                    )
+                    ingredient = Ingredient(station.kind, self.board) # we dont need to specify the state, as it will be "raw" by default
                     self.carried_item.add_ingredient(ingredient)
                     print(f"Added {station.kind} to dish, now has {len(self.carried_item.ingredients)} ingredients")
                     
@@ -203,3 +200,43 @@ class Chef:
                     station.content = self.carried_item
                     self.carried_item = None
                     print(f"Left dish on {station.kind}")
+
+                    # CHOPPING LOGIC
+                    if station.kind == "Board":
+                        # If the dish has raw ingredients, chop them!
+                        for ing in station.content.ingredients:
+                            if ing.name != "Eggs": # Eggs cannot be chopped, so we skip them
+                                ing.state = "chopped"
+                        print("Ingredients chopped!")
+
+                    # EQUIPMENT LOGIC (Pan / Blender)
+                    elif station.kind in ("Pan", "Blender"):
+                        dish = station.content 
+                        dish_names = [] # We will create a list of the names of the ingredients in the dish, to compare them with the recipe ingredients
+                        for ing in dish.ingredients:
+                            dish_names.append(ing.name) # append the name of each ingredient in the dish to the list
+
+                        for recipe in self.board.recipes: # We will iterate through the recipes to see if the ingredients in the dish match any recipe
+                            if recipe.equipment == station.kind: # If the recipe requires the equipment that is in the station, we will check if the ingredients match
+                                ingredients_left = []
+                                for dish_name in dish_names:
+                                    ingredients_left.append(dish_name) # We will create a copy of the dish_names list, to keep track of which ingredients are left to match with the recipe ingredients
+
+                                matches = True # We will use this variable to keep track of whether the ingredients in the dish match the recipe ingredients
+                                for recipe_name in recipe.ingredients:
+                                    if recipe_name in ingredients_left:
+                                        ingredients_left.remove(recipe_name) # If the ingredient is in the recipe, we remove it from the ingredients_left list, so we can check if there are any ingredients left that are not in the recipe
+                                    else: # If the ingredient is not in the recipe, we set matches to False, as the ingredients do not match the recipe
+                                        matches = False
+
+                                if matches and len(ingredients_left) == 0: # If the ingredients match and no ingredients left, set the recipe of the dish to the name of the recipe.
+                                    dish.recipe = recipe.name
+                                    print(f"Cooking {recipe.name}...")
+
+                # Serve the dish
+                elif station.kind == "Serve":
+                    if self.carried_item.recipe is not None:
+                        print(f"SERVED: {self.carried_item.recipe}!")
+                        self.carried_item = None
+                    else:
+                        print("Can't serve this! It's not a valid recipe.")

@@ -3,10 +3,11 @@
 # © 2026 norixa0, albertochamaquito8-create. All rights reserved.
 
 class Ingredient:
-    def __init__(self, name: str, state: str = "raw", images: dict = None):
+    def __init__(self, name: str, board: "Board", state: str = "raw"):
+        self.__board = board
+        self.__images = board.ingredient_images
         self.name = name
         self.state = state
-        self.__images = images
 
     @property
     def name(self) -> str:
@@ -17,18 +18,27 @@ class Ingredient:
         return self.__state
 
     @property
+    def images(self) -> dict:
+        return self.__images
+
+    @property
+    def board(self) -> "Board":
+        return self.__board
+
+    @property
     def image(self) -> tuple:
         if self.__images is None:
             raise ValueError("Ingredient images must be provided by the board")
-        ingredient_images = self.__images.get(self.name)
+        ingredient_images = self.__images[self.name]
         if ingredient_images is None:
             raise ValueError(f"No image configured for ingredient: {self.name}")
         return tuple(ingredient_images.get(self.state, ingredient_images["raw"]))
 
     @name.setter
     def name(self, value: str):
-        # ... (keep your existing validation) ...
-        self.__name = value.lower()
+        if value not in self.__images:
+            raise ValueError(f"Unknown ingredient: {value}")
+        self.__name = value
 
     @state.setter
     def state(self, value: str):
