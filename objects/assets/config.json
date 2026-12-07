@@ -18,9 +18,9 @@
     "IS_SURFACE_STATION": ["Board", "Pan", "Blender", "Pass", "Counter"],
     "INGREDIENTS": ["Onion", "Eggs", "Chorizo", "Tomato", "Potato"],
     "RECIPES": [
-        {"name": "Gazpacho", "ingredients": ["Tomato", "Onion"], "equipment": "Blender"},
-        {"name": "Spanish Omelette", "ingredients": ["Potato", "Onion", "Eggs"], "equipment": "Pan"},
-        {"name": "Broken Eggs with Chorizo", "ingredients": ["Potato", "Eggs", "Chorizo"], "equipment": "Pan"}
+        {"name": "Gazpacho", "ingredients": ["Tomato", "Onion"], "equipment": "Blender", "points": 10, "time_limit": 48, "penalty": 5},
+        {"name": "Spanish Omelette", "ingredients": ["Potato", "Onion", "Eggs"], "equipment": "Pan", "points": 12, "time_limit": 60, "penalty": 6},
+        {"name": "Broken Eggs with Chorizo", "ingredients": ["Potato", "Eggs", "Chorizo"], "equipment": "Pan", "points": 12, "time_limit": 60, "penalty": 5}
     ],
 
 

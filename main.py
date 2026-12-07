@@ -4,4 +4,4 @@
 
 from objects.Board import Board
 
-board = Board() 
+board = Board()

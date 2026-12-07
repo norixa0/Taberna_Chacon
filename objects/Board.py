@@ -4,11 +4,13 @@
 
 import json
 import pyxel
+import random
 from objects.Chef import Chef
 from objects.Ingredient import Ingredient
 from objects.Station import Station
 from objects.Dish import Dish
 from objects.Recipe import Recipe
+from objects.Order import Order
 
 class Board:
     def __init__(self):
@@ -23,7 +25,7 @@ class Board:
         # Load Recipes from config
         self.__recipes = []
         for r in self.__config_data["RECIPES"]:
-            self.__recipes.append(Recipe(r["name"], r["ingredients"], r["equipment"]))
+            self.__recipes.append(Recipe(r["name"], r["ingredients"], r["equipment"], r["points"], r["time_limit"], r["penalty"]))
 
         # Define parameters (obtains them from json file)
         self.__screen_title = self.__config_data["SCREEN_TITLE"] # Title for the root window
@@ -44,6 +46,15 @@ class Board:
         self.__score = self.__config_data["STARTING_SCORE"]
         self.__failures = self.__config_data["STARTING_FAILURES"]
         self.__orders = self.__config_data["STARTING_ORDERS"]
+
+        self.__active_orders = []
+        self.__order_spawn_timer = 0 # For spawning orders every few seconds
+        self.__service_timer = 180 # 3 minutes (in seconds)
+        self.__game_over = False
+
+        self.__level = 1
+        self.__orders_to_spawn = 4  # Level 1 has 4 orders
+        self.__orders_spawned = 0   # Track how many we've spawned this level
 
         self.__stations = [] # List of Station objects, that will be created based on the kitchen_map. 
 
@@ -174,6 +185,48 @@ class Board:
         if pyxel.btn(pyxel.KEY_Q):
             pyxel.quit()
 
+
+        if self.__game_over:
+            return  # Skip the rest of the update logic if the game is over
+        
+        # update service timer
+        self.__frame_count += 1
+        if self.__frame_count == 30:
+            self.__timer += 1 # Total time played
+            self.__service_timer -= 1 # Time remaining
+            self.__frame_count = 0
+            
+            # End of service: Go to next level
+            if self.__service_timer <= 0:
+                print("SERVICE ENDED! Starting next level...")
+                self.__level += 1
+                self.__orders_to_spawn = 3 + self.__level # Level 2 = 5 orders, Level 3 = 6, etc.
+                self.__orders_spawned = 0
+                self.__service_timer = 180 # Reset timer
+                self.__active_orders = []  # Clear current orders
+                self.__order_spawn_timer = 0
+
+            # Update Orders
+            for order in self.__active_orders[:]: 
+                is_alive = order.update()
+                if not is_alive: 
+                    self.__active_orders.remove(order)
+                    self.__failures += 1
+                    self.__score = max(0, self.__score - order.recipe.penalty)
+                    print(f"Order for {order.recipe.name} failed!")
+                    if self.__failures >= 3:
+                        self.__game_over = True
+
+        # spawn orders
+        self.__order_spawn_timer += 1
+        if self.__order_spawn_timer >= 90: # every 3 seconds
+            if len(self.__active_orders) < 3 and self.__timer > 3 and self.__orders_spawned < self.__orders_to_spawn:
+                self.__order_spawn_timer = 0
+                random_recipe = random.choice(self.recipes)
+                self.__active_orders.append(Order(random_recipe))
+                self.__orders_spawned += 1
+                print(f"New order ({self.__orders_spawned}/{self.__orders_to_spawn}): {random_recipe.name}")
+
         # Check each direction independently so chefs can move diagonally.
         for chef in (self.__chef1, self.__chef2):
             chef_controls = self.__controls[chef.location]
@@ -197,10 +250,6 @@ class Board:
             if pyxel.btnp(self.__pyxel_keys[chef_controls["action"]]):
                 chef.act() # activate the action of the chef (change the acting attribute to True or False, depending on its previous state)
 
-        self.__frame_count += 1
-        if self.__frame_count == 30: #this is the loop used for making the counter 
-            self.__timer = self.__timer + 1 #we add 1 second for every 30 iterations that the program has done 
-            self.__frame_count = 0 # Resets the frame counter to start counting the next second
 
     def draw(self):
         """Pyxel method that also gets executed in every iteration of
@@ -220,11 +269,44 @@ class Board:
                 y = row * self.tiles_size # Convert row to screen y-coordinate.
                 pyxel.blt(x, y, *self.scenery_images[pos], colkey=self.bg_color_sprites)  # Draw the matching tile.
 
-        # Statistics for the game: time, score, failures and orders.
-        pyxel.text(125, 7, "Time: " + str(self.__timer), 7) 
-        pyxel.text(125, 14, "Score: " + str(self.__score), 7)
-        pyxel.text(125, 21, "Failures: " + str(self.__failures), 7)
-        pyxel.text(13, 13, "Orders: " + str(self.__orders), 7)
+
+        # --- UI: Draw Game Over ---
+        if self.__game_over:  # If the game is over or Q is pressed, draw the game over screen
+            # Draw a dark box in the middle of the screen
+            pyxel.rect(30, 70, 132, 40, 0)       # Black background
+            pyxel.rectb(30, 70, 132, 40, 7)      # White border
+            
+            # Draw the text
+            pyxel.text(80, 80, "GAME OVER", 8)   # Color 8 is Red
+            pyxel.text(67, 95, "Press Q to quit", 7)
+
+        # --- UI: Draw Active Orders ---
+        # We divide the left side of the board into 3 slots (x=5, 50, 95)
+        order_x = 5
+        for i in range(3):
+            # Draw a "ticket" background for each order slot
+            pyxel.rect(order_x, 2, 40, 28, 1)       # Dark blue background
+            pyxel.rectb(order_x, 2, 40, 28, 7)      # White border
+            
+            # If there is an order in this slot, draw it
+            if i < len(self.__active_orders):
+                order = self.__active_orders[i]
+                
+                # Get a short name (first word only: "Gazpacho", "Spanish", "Broken")
+                short_name = order.recipe.name.split(" ")[0]
+                
+                # Draw the short name and the time left
+                pyxel.text(order_x + 4, 6, short_name, 7)
+                # Draw just the number for the time (no "Time:" text)
+                pyxel.text(order_x + 4, 16, "T: " + str(order.time_left), 10) # Color 10 is usually yellow
+                
+            order_x += 45 # Move to the next slot
+
+        # --- UI: Draw Stats ---
+        # Right side stats (x = 145 to 190)
+        pyxel.text(145, 6, "TIME: " + str(self.__service_timer), 7) 
+        pyxel.text(145, 13, "SCORE: " + str(self.__score), 7)
+        pyxel.text(145, 20, "FAILS: " + str(self.__failures), 7)
 
         # Drawing what is on the stations (must be before drawing the chefs, so they can be drawn on top of the stations)
         for station in self.__stations:
@@ -280,6 +362,33 @@ class Board:
                 return station
         return None # return none if there is no station in the given col and row
             
+    def serve_dish(self, dish):
+        """Called when a chef interacts with the Serve station."""
+        if dish.recipe is None:
+            print("You can't serve an unfinished dish!")
+            self.__failures += 1 # Optional: penalize serving garbage
+            if self.__failures >= 3: self.__game_over = True
+            return
 
+        # Look for a matching order
+        order_found = False
+        for order in self.__active_orders:
+            if order.recipe.name == dish.recipe:
+                self.__active_orders.remove(order)
+                self.__score += order.recipe.points
+                print(f"Order completed! +{order.recipe.points} points.")
+                order_found = True
+                return
+                
+        if not order_found:
+            print("No one ordered this!")
+            self.__failures += 1
+            if self.__failures >= 3: self.__game_over = True
+
+    def bin_dish(self, dish):
+        """Called when a chef interacts with the Bin."""
+        dish.ingredients.clear() # Empty the dish
+        dish.recipe = None
+        print("Dish emptied in the bin.")
 
       

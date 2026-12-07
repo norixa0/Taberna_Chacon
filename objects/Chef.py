@@ -186,6 +186,7 @@ class Chef:
                 station.content = None
                 print(f"Picked up item from {station.kind}")
 
+
         # --- IF CHEF IS CARRYING A DISH ---
         else:
             if isinstance(self.carried_item, Dish):
@@ -235,8 +236,8 @@ class Chef:
 
                 # Serve the dish
                 elif station.kind == "Serve":
-                    if self.carried_item.recipe is not None:
-                        print(f"SERVED: {self.carried_item.recipe}!")
-                        self.carried_item = None
-                    else:
-                        print("Can't serve this! It's not a valid recipe.")
+                    self.board.serve_dish(self.carried_item)
+                    self.carried_item = None # The dish is handed in
+                    
+                elif station.kind == "Bin":
+                    self.board.bin_dish(self.carried_item)

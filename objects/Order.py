@@ -3,13 +3,13 @@
 # © 2026 norixa0, albertochamaquito8-create. All rights reserved.
 
 class Order:
-    def __init__(self, recipe: str, time_left: int):
+    def __init__(self, recipe: "Recipe"):
         self.recipe = recipe
-        self.time_left = time_left
+        self.time_left = recipe.time_limit # starts at max time
 
     # ---- PROPERTIES ----
     @property
-    def recipe(self) -> str:
+    def recipe(self) -> "Recipe":
         return self.__recipe
 
     @property
@@ -18,9 +18,7 @@ class Order:
 
     # ---- SETTERS ----
     @recipe.setter
-    def recipe(self, recipe: str):
-        if not isinstance(recipe, str):
-            raise TypeError("Recipe must be a string")
+    def recipe(self, recipe: "Recipe"):
         self.__recipe = recipe
 
     @time_left.setter
@@ -30,6 +28,7 @@ class Order:
         self.__time_left = time_left
 
     # ---- METHODS ----
-    def update(self):
-        """Decrease the remaining order time by one second."""
+    def update(self) -> bool:
+        """Decreases time. Returns True if the order is still alive, False if it ran out."""
         self.time_left -= 1
+        return self.time_left > 0
