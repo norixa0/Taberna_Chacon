@@ -7,20 +7,26 @@
     "SCREEN_W": 192,
     "SCREEN_H": 176,
     "TILES_SIZE": 16,
-    "STARTING_FRAME_COUNT": 0,
-    "STARTING_TIMER": 0,
     "STARTING_SCORE": 0,
     "STARTING_FAILURES": 0,
-    "STARTING_ORDERS": 0,
+
+    "FPS": 30,
+    "SERVICE_TIME": 180,
+    "FIRST_ORDER_DELAY": 3,
+    "MAX_ORDERS_WAITING": 3,
+    "FIRST_LEVEL_ORDERS": 4,
+    "MAX_FAILURES": 3,
 
     "STATIONS_CHAR": ["o", "e", "c", "b", "r", "s", "P", "B", "k", "t", "p", "d", "n", "R", "T", "C"],
     "STATIONS_KIND": ["Onion", "Eggs", "Chorizo", "Board", "Blender", "Serve", "Pass", "Bin", "Sink", "Tomato", "Potato", "Board", "Pan", "Return", "Plates", "Counter"],
     "IS_SURFACE_STATION": ["Board", "Pan", "Blender", "Pass", "Counter"],
     "INGREDIENTS": ["Onion", "Eggs", "Chorizo", "Tomato", "Potato"],
+    "CHOPPABLE_INGREDIENTS": ["Onion", "Chorizo", "Tomato", "Potato"],
+    "EQUIPMENT_RESULT_STATE": {"Blender": "blended", "Pan": "cooked"},
     "RECIPES": [
-        {"name": "Gazpacho", "ingredients": ["Tomato", "Onion"], "equipment": "Blender", "points": 10, "time_limit": 48, "penalty": 5},
-        {"name": "Spanish Omelette", "ingredients": ["Potato", "Onion", "Eggs"], "equipment": "Pan", "points": 12, "time_limit": 60, "penalty": 6},
-        {"name": "Broken Eggs with Chorizo", "ingredients": ["Potato", "Eggs", "Chorizo"], "equipment": "Pan", "points": 12, "time_limit": 60, "penalty": 5}
+        {"name": "Gazpacho", "short_name": "Gazpacho", "ingredients": ["Tomato", "Onion"], "equipment": "Blender", "points": 10, "time_limit": 48, "penalty": 5},
+        {"name": "Spanish Omelette", "short_name": "Omelette", "ingredients": ["Potato", "Onion", "Eggs"], "equipment": "Pan", "points": 12, "time_limit": 60, "penalty": 6},
+        {"name": "Broken Eggs with Chorizo", "short_name": "Huevos", "ingredients": ["Potato", "Eggs", "Chorizo"], "equipment": "Pan", "points": 12, "time_limit": 60, "penalty": 6}
     ],
 
 
@@ -88,6 +94,10 @@
                 "action": "KEY_RSHIFT"
             }
         }
+    },
+    "CHEF_LIMITS": {
+        "upper": {"top": 37, "bottom": 79},
+        "lower": {"top": 103, "bottom": 143}
     },
     "PROXIMITY_ACTION_DISTANCE": 4,
     "BG_COLOR_SPRITES": 11

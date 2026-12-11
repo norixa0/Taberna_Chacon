@@ -23,6 +23,7 @@ Both chefs are controlled simultaneously:
 * **Chef 1:** Move with `W`, `A`, `S`, `D`. Action with `Left Shift`.
 * **Chef 2:** Move with `Arrow Keys`. Action with `Right Shift`.
 * *(Press `Q` to quit the game)*
+* *(When a service ends, press `Enter` to start the next level)*
 
 ## 🛠️ Requirements & Installation
 This game requires Windows10/11 OS, Python3 and the Pyxel library. Linux systems or other OS are not yet supported.
